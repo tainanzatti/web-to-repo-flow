@@ -30,7 +30,7 @@ export function studyPhase(today = new Date().toISOString().slice(0, 10)): Study
   if (diasEstudo === 0)
     return { key: 'encerrado', label: 'Descanso pré-prova', diasEstudo, diasProva, maintenanceDueDays: 5, forgettingDivisor: 3, minFibNovo: 8 }
   if (diasEstudo <= 10)
-    return { key: 'reta-final', label: 'Reta final — só revisão do que mais cai', diasEstudo, diasProva, maintenanceDueDays: 5, forgettingDivisor: 3, minFibNovo: 8 }
+    return { key: 'reta-final', label: 'Reta final — revisão geral de todo o edital', diasEstudo, diasProva, maintenanceDueDays: 2, forgettingDivisor: 2, minFibNovo: 0 }
   if (diasEstudo <= 28)
     return { key: 'intensivo', label: 'Intensivo — revisões frequentes', diasEstudo, diasProva, maintenanceDueDays: 10, forgettingDivisor: 4, minFibNovo: 3 }
   return { key: 'base', label: 'Base — cobrir o edital', diasEstudo, diasProva, maintenanceDueDays: 21, forgettingDivisor: 5, minFibNovo: 0 }

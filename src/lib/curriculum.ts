@@ -627,16 +627,15 @@ export function selectActiveTopics(
       const tb = TIER_ORDER[tierInfo(b.mastery).key]
       return ta !== tb ? ta - tb : b.fib - a.fib
     })
-  // Perto da prova, assuntos novos de baixo peso ficam fora: o tempo vai para o que mais cai.
-  const minFib = studyPhase().minFibNovo
-  const untouchedAll = topicsWithMastery
+  // Nenhum assunto do edital fica de fora. Na reta final, os nunca vistos entram
+  // primeiro (ordenados por peso); os demais continuam ordenados por fraqueza.
+  const untouched = topicsWithMastery
     .filter((t) => !touchedIds.has(t.id))
     .sort((a, b) => b.fib - a.fib)
-  const filtered = untouchedAll.filter((t) => t.fib >= minFib)
-  const untouched = filtered.length > 0 || touched.length > 0 ? filtered : untouchedAll
+  const coverageFirst = studyPhase().diasEstudo <= 10
 
-  let selected = [...touched]
-  while (selected.length < cap && untouched.length > 0) selected.push(untouched.shift()!)
+  let selected = coverageFirst ? [...untouched, ...touched] : [...touched]
+  while (!coverageFirst && selected.length < cap && untouched.length > 0) selected.push(untouched.shift()!)
   if (selected.length > cap) selected = selected.slice(0, cap)
 
   const allDominado =
