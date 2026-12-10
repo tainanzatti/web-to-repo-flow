@@ -473,7 +473,7 @@ export async function insertSimulado(
     .insert({
       user_id: userId,
       status: 'em_andamento',
-      questoes: questoes as unknown as Json,
+      questoes: questoes as unknown as NonNullable<Json>,
     })
     .select(SIMULADO_SELECT)
     .single()
@@ -497,7 +497,7 @@ export type SimuladoPatch = {
 export async function updateSimulado(id: string, patch: SimuladoPatch): Promise<void> {
   const row: Database['public']['Tables']['simulados']['Update'] = {}
   if (patch.status !== undefined) row.status = patch.status
-  if (patch.respostas !== undefined) row.respostas = patch.respostas as Json
+  if (patch.respostas !== undefined) row.respostas = patch.respostas as NonNullable<Json>
   if (patch.redacaoTema !== undefined) row.redacao_tema = patch.redacaoTema
   if (patch.redacaoTexto !== undefined) row.redacao_texto = patch.redacaoTexto
   if (patch.redacaoNota !== undefined) row.redacao_nota = patch.redacaoNota
@@ -565,7 +565,7 @@ export async function insertCadernoErro(
     origem: e.origem,
     disciplina_id: e.disciplinaId,
     topico_id: e.topicoId,
-    questao: e.questao as unknown as Json,
+    questao: e.questao as unknown as NonNullable<Json>,
     resposta: e.resposta,
   })
   if (error) throw error

@@ -173,9 +173,9 @@ async function verificar(qs: SimuladoQuestion[]): Promise<SimuladoQuestion[]> {
       },
     ],
     8000,
-    'google/gemini-2.5-pro'
+    'google/gemini-3.8-flash'
   )
-  if ('error' in res) return qs // sem revisor, mantém
+  if ('error' in res) return [] // sem revisão independente, a questão não é liberada
   const c = res.text.trim()
   const a = c.indexOf('{'), b = c.lastIndexOf('}')
   try {
@@ -183,7 +183,7 @@ async function verificar(qs: SimuladoQuestion[]): Promise<SimuladoQuestion[]> {
     const map = new Map((p.respostas ?? []).map((r) => [Number(r.i), r]))
     return qs.filter((q, i) => {
       const r = map.get(i)
-      if (!r) return true
+      if (!r) return false
       return r.valida !== false && String(r.correta ?? '').toUpperCase() === q.correta
     })
   } catch {

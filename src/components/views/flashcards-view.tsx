@@ -1,38 +1,24 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, Check, Eye, Loader2, SkipForward, X } from 'lucide-react'
-import { CURRICULUM, ROTATION_ORDER, movingAverageMastery, type Lancamento } from '@/lib/curriculum'
+import { CURRICULUM, type Lancamento } from '@/lib/curriculum'
+import { filaRevisaoGeral } from '@/lib/cobertura'
 import { gerarFlashcards, type Flashcard } from '@/lib/ai.functions'
 import { fetchAiMaterial, insertCadernoErro, upsertAiMaterial } from '@/lib/db'
 import { useAuth } from '@/lib/auth-context'
 import { SectionLabel } from '@/components/ui-bits'
 
-const DUE_DAYS = 7
 const today = () => new Date().toISOString().slice(0, 10)
-const daysBetween = (a: string, b: string) =>
-  Math.round((new Date(a).getTime() - new Date(b).getTime()) / 86400000)
 
 type Item = { discId: string; topicId: string; dias: number | null; prio: number }
 
-/** Assuntos não vistos há 7+ dias ou nunca vistos, ordenados por peso × fraqueza. */
+/** Revisão geral sem limite diário; a janela encurta conforme a prova se aproxima. */
 export function flashcardQueue(lancamentos: Lancamento[], hoje = today()): Item[] {
-  const last = new Map<string, string>()
-  for (const l of lancamentos) {
-    const k = `${l.disciplinaId}::${l.topicoId}`
-    const p = last.get(k)
-    if (!p || l.data > p) last.set(k, l.data)
-  }
-  const out: Item[] = []
-  for (const discId of ROTATION_ORDER) {
-    for (const t of CURRICULUM[discId].topics) {
-      const d = last.get(`${discId}::${t.id}`)
-      const dias = d ? daysBetween(hoje, d) : null
-      if (dias !== null && dias < DUE_DAYS) continue
-      const m = movingAverageMastery(lancamentos, discId, t.id)
-      const fraqueza = m === null ? 1 : 1 - m / 100
-      out.push({ discId, topicId: t.id, dias, prio: t.fib * (0.5 + fraqueza) })
-    }
-  }
-  return out.sort((a, b) => b.prio - a.prio)
+  return filaRevisaoGeral(lancamentos, hoje).map((item) => ({
+    discId: item.discId,
+    topicId: item.topicId,
+    dias: item.dias,
+    prio: item.prioridade,
+  }))
 }
 
 type Props = {
@@ -165,7 +151,7 @@ export function FlashcardsView({ lancamentos, onAdd }: Props) {
 
       {!current ? (
         <div className="rounded-2xl border border-border-soft bg-card p-6 text-center text-sm text-muted-foreground">
-          Nenhum assunto parado há 7 dias ou mais. Tudo revisado!
+          Nenhum assunto na janela de revisão geral agora. Você revisou tudo nesta rodada!
         </div>
       ) : (
         <div className="rounded-2xl border border-primary/30 bg-card p-5">

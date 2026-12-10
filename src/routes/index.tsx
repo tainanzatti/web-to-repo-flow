@@ -21,6 +21,7 @@ import {
   Timer,
   Layers,
   NotebookPen,
+  MessagesSquare,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import {
@@ -109,7 +110,9 @@ type ViewId =
   | 'ranking'
   | 'perfil'
 
-const NAV: { section: string; items: { id: ViewId; label: string; icon: LucideIcon }[] }[] = [
+type NavItem = { id: ViewId | 'duvidas'; label: string; icon: LucideIcon; to?: '/duvidas' }
+
+const NAV: { section: string; items: NavItem[] }[] = [
   {
     section: 'Home',
     items: [
@@ -126,6 +129,7 @@ const NAV: { section: string; items: { id: ViewId; label: string; icon: LucideIc
       { id: 'lancamento', label: 'Lançamento de questões', icon: ClipboardList },
       { id: 'simulado', label: 'Simulados', icon: FileText },
       { id: 'flashcards', label: 'Flashcards', icon: Layers },
+      { id: 'duvidas', label: 'Dúvidas com IA', icon: MessagesSquare, to: '/duvidas' },
       { id: 'erros', label: 'Caderno de erros', icon: NotebookPen },
       { id: 'comparativo', label: 'Comparativo', icon: LineChart },
       { id: 'ranking', label: 'Ranking', icon: Trophy },
@@ -149,7 +153,7 @@ const VIEW_TITLES: Record<ViewId, { title: string; subtitle: string }> = {
     subtitle: 'Prova completa no padrão PMSC — 60 questões + redação',
   },
   erros: { title: 'Caderno de erros', subtitle: 'Refaça as questões que você errou' },
-  flashcards: { title: 'Flashcards', subtitle: 'Revisão de assuntos parados há 7+ dias ou nunca vistos' },
+  flashcards: { title: 'Flashcards', subtitle: 'Revisão geral de assuntos nunca vistos ou na janela da fase' },
   comparativo: { title: 'Comparativo', subtitle: 'Seus resultados em relação aos outros alunos' },
   ranking: { title: 'Ranking', subtitle: 'Suas posições no ranking da plataforma' },
   perfil: { title: 'Meu perfil', subtitle: 'Assinatura, plano e dados pessoais' },
@@ -406,12 +410,13 @@ function OperacaoPMSC() {
               </div>
               <div className="space-y-0.5">
                 {group.items.map((item) => {
-                  const active = view === item.id
+                  const active = !item.to && view === item.id
                   return (
                     <button
                       key={item.id}
                       onClick={() => {
-                        setView(item.id)
+                        if (item.to) void navigate({ to: item.to })
+                        else if (item.id !== 'duvidas') setView(item.id)
                         setMobileNavOpen(false)
                       }}
                       className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-[13px] font-medium transition-all duration-200 ease-in-out active:scale-[0.97] ${

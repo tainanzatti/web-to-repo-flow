@@ -10,14 +10,23 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SignupRouteImport } from './routes/signup'
+import { Route as AuthenticatedDuvidasRouteRouteImport } from './routes/_authenticated/duvidas/route'
+import { Route as ApiChatRouteImport } from './routes/api/chat'
+import { Route as AuthenticatedDuvidasIndexRouteImport } from './routes/_authenticated/duvidas/index'
+import { Route as AuthenticatedDuvidasThreadIdRouteImport } from './routes/_authenticated/duvidas/$threadId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
@@ -40,6 +49,29 @@ const SignupRoute = SignupRouteImport.update({
   path: '/signup',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedDuvidasRouteRoute =
+  AuthenticatedDuvidasRouteRouteImport.update({
+    id: '/duvidas',
+    path: '/duvidas',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const ApiChatRoute = ApiChatRouteImport.update({
+  id: '/api/chat',
+  path: '/api/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedDuvidasIndexRoute =
+  AuthenticatedDuvidasIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedDuvidasRouteRoute,
+  } as any)
+const AuthenticatedDuvidasThreadIdRoute =
+  AuthenticatedDuvidasThreadIdRouteImport.update({
+    id: '/$threadId',
+    path: '/$threadId',
+    getParentRoute: () => AuthenticatedDuvidasRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -47,6 +79,10 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
+  '/duvidas': typeof AuthenticatedDuvidasRouteRouteWithChildren
+  '/api/chat': typeof ApiChatRoute
+  '/duvidas/$threadId': typeof AuthenticatedDuvidasThreadIdRoute
+  '/duvidas/': typeof AuthenticatedDuvidasIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -54,35 +90,67 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
+  '/api/chat': typeof ApiChatRoute
+  '/duvidas/$threadId': typeof AuthenticatedDuvidasThreadIdRoute
+  '/duvidas': typeof AuthenticatedDuvidasIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
+  '/_authenticated/duvidas': typeof AuthenticatedDuvidasRouteRouteWithChildren
+  '/api/chat': typeof ApiChatRoute
+  '/_authenticated/duvidas/$threadId': typeof AuthenticatedDuvidasThreadIdRoute
+  '/_authenticated/duvidas/': typeof AuthenticatedDuvidasIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/forgot-password' | '/login' | '/reset-password' | '/signup'
-  fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/forgot-password' | '/login' | '/reset-password' | '/signup'
-  id:
-    | '__root__'
+  fullPaths:
     | '/'
     | '/forgot-password'
     | '/login'
     | '/reset-password'
     | '/signup'
+    | '/duvidas'
+    | '/api/chat'
+    | '/duvidas/$threadId'
+    | '/duvidas/'
+  fileRoutesByTo: FileRoutesByTo
+  to:
+    | '/'
+    | '/forgot-password'
+    | '/login'
+    | '/reset-password'
+    | '/signup'
+    | '/api/chat'
+    | '/duvidas/$threadId'
+    | '/duvidas'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/forgot-password'
+    | '/login'
+    | '/reset-password'
+    | '/signup'
+    | '/_authenticated/duvidas'
+    | '/api/chat'
+    | '/_authenticated/duvidas/$threadId'
+    | '/_authenticated/duvidas/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SignupRoute: typeof SignupRoute
+  ApiChatRoute: typeof ApiChatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -92,6 +160,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/forgot-password': {
@@ -122,15 +197,72 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignupRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/duvidas': {
+      id: '/_authenticated/duvidas'
+      path: '/duvidas'
+      fullPath: '/duvidas'
+      preLoaderRoute: typeof AuthenticatedDuvidasRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/chat': {
+      id: '/api/chat'
+      path: '/api/chat'
+      fullPath: '/api/chat'
+      preLoaderRoute: typeof ApiChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/duvidas/': {
+      id: '/_authenticated/duvidas/'
+      path: '/'
+      fullPath: '/duvidas/'
+      preLoaderRoute: typeof AuthenticatedDuvidasIndexRouteImport
+      parentRoute: typeof AuthenticatedDuvidasRouteRoute
+    }
+    '/_authenticated/duvidas/$threadId': {
+      id: '/_authenticated/duvidas/$threadId'
+      path: '/$threadId'
+      fullPath: '/duvidas/$threadId'
+      preLoaderRoute: typeof AuthenticatedDuvidasThreadIdRouteImport
+      parentRoute: typeof AuthenticatedDuvidasRouteRoute
+    }
   }
 }
 
+interface AuthenticatedDuvidasRouteRouteChildren {
+  AuthenticatedDuvidasThreadIdRoute: typeof AuthenticatedDuvidasThreadIdRoute
+  AuthenticatedDuvidasIndexRoute: typeof AuthenticatedDuvidasIndexRoute
+}
+
+const AuthenticatedDuvidasRouteRouteChildren: AuthenticatedDuvidasRouteRouteChildren =
+  {
+    AuthenticatedDuvidasThreadIdRoute: AuthenticatedDuvidasThreadIdRoute,
+    AuthenticatedDuvidasIndexRoute: AuthenticatedDuvidasIndexRoute,
+  }
+
+const AuthenticatedDuvidasRouteRouteWithChildren =
+  AuthenticatedDuvidasRouteRoute._addFileChildren(
+    AuthenticatedDuvidasRouteRouteChildren,
+  )
+
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedDuvidasRouteRoute: typeof AuthenticatedDuvidasRouteRouteWithChildren
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedDuvidasRouteRoute: AuthenticatedDuvidasRouteRouteWithChildren,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SignupRoute: SignupRoute,
+  ApiChatRoute: ApiChatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

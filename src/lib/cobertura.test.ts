@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { filaRevisaoGeral, janelaRevisaoGeral, resumoCobertura } from './cobertura'
-import { ALL_TOPICS_COUNT, CURRICULUM, type Lancamento } from './curriculum'
+import { ALL_TOPICS_COUNT, CURRICULUM, selectActiveTopics, type Lancamento } from './curriculum'
 
 const hoje = '2026-12-09'
 const base: Lancamento = {
@@ -37,6 +37,17 @@ describe('revisão geral até 11/12/2026', () => {
     const resumo = resumoCobertura([], hoje)
     expect(resumo.fila).toHaveLength(resumo.pendentes)
     expect(resumo.pendentes).toBe(ALL_TOPICS_COUNT)
+  })
+
+  it('não exclui assuntos novos de baixo peso do ciclo na reta final', () => {
+    const topics = CURRICULUM.direitoConstitucional.topics.filter((topic) => topic.id === 'cf5' || topic.id === 'teoriaconst').map((topic) => ({
+      ...topic,
+      mastery: topic.id === 'cf5' ? 40 : null,
+      daysSinceReview: topic.id === 'cf5' ? 30 : null,
+    }))
+    const lancamento = { ...base, topicoId: 'cf5', data: '2026-11-01' }
+    const selected = selectActiveTopics(topics, 'direitoConstitucional', [lancamento], 1)
+    expect(selected.some((topic) => topic.id === 'teoriaconst' && topic.fib === 2)).toBe(true)
   })
 
   it('mantém o currículo com tópicos válidos e identificadores únicos', () => {

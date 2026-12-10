@@ -22,6 +22,7 @@ import {
 } from '@/lib/curriculum'
 import { SectionLabel } from '@/components/ui-bits'
 import { GamificacaoCard } from '@/components/gamificacao-card'
+import { resumoCobertura } from '@/lib/cobertura'
 import { useAuth } from '@/lib/auth-context'
 
 type Props = {
@@ -104,6 +105,8 @@ function PainelViewInner({ lancamentos, skips = {}, onEstudar, onVerNucleo, onOp
 
     return { tocados, restantes, diasRitmoAtual, minutosPorTopicoNovo, diasHipotetico }
   }, [firstTouch, horasDia])
+
+  const cobertura = useMemo(() => resumoCobertura(lancamentos, today()), [lancamentos])
 
   const revisoesVencendo = useMemo(() => {
     const hoje = today()
@@ -282,39 +285,66 @@ function PainelViewInner({ lancamentos, skips = {}, onEstudar, onVerNucleo, onOp
         </div>
       </div>
 
-      {/* Projeção de cobertura */}
-      <div className="rounded-2xl border border-border-soft bg-card p-5">
-        <SectionLabel>PROJEÇÃO DE COBERTURA</SectionLabel>
-        <p className="text-sm text-foreground">
-          {projecao.restantes === 0 ? (
-            'Você já teve o primeiro contato com todos os tópicos do edital.'
-          ) : projecao.diasRitmoAtual === null ? (
-            <>
-              Ainda não há ritmo suficiente para projetar. Faltam{' '}
-              <strong>{projecao.restantes}</strong> tópicos sem primeiro contato.
-            </>
-          ) : (
-            <>
-              No seu ritmo atual, você verá todos os tópicos pela primeira vez em{' '}
-              <strong className="text-primary">{projecao.diasRitmoAtual} dias</strong> (
-              {projecao.restantes} tópicos restantes).
-            </>
-          )}
+      {/* Cobertura obrigatória até a véspera da prova */}
+      <div className="rounded-2xl border border-primary/30 bg-card p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <SectionLabel>REVISÃO GERAL ATÉ 11/12</SectionLabel>
+            <p className="text-sm text-foreground">
+              {cobertura.pendentes === 0 ? (
+                'Você concluiu esta rodada de revisão geral. Amanhã uma nova rodada começa.'
+              ) : (
+                <>
+                  Faltam <strong className="text-primary">{cobertura.pendentes}</strong> assuntos nesta rodada:{' '}
+                  <strong>{cobertura.metaDiaria} por dia</strong> durante {cobertura.diasEstudo}{' '}
+                  {cobertura.diasEstudo === 1 ? 'dia' : 'dias'}.
+                </>
+              )}
+            </p>
+          </div>
+          <span className="rounded-full bg-primary/15 px-3 py-1 font-mono text-xs font-bold text-primary">
+            {cobertura.emDia}/{cobertura.total} fora da fila
+          </span>
+        </div>
+
+        <div className="mt-4 h-2 overflow-hidden rounded-full bg-secondary">
+          <div
+            className="h-full rounded-full bg-primary transition-all"
+            style={{ width: `${Math.round((cobertura.emDia / cobertura.total) * 100)}%` }}
+          />
+        </div>
+        <p className="mt-2 text-[11px] leading-relaxed text-faint">
+          Entram todos os nunca vistos e os assuntos que completaram {cobertura.janela}{' '}
+          {cobertura.janela === 1 ? 'dia' : 'dias'} sem revisão. Não há corte por peso nem limite diário.
         </p>
+
+        {cobertura.fila.length > 0 && (
+          <div className="mt-4 grid gap-2 md:grid-cols-3">
+            {cobertura.fila.slice(0, 3).map((item) => (
+              <button
+                key={`${item.discId}-${item.topicId}`}
+                onClick={() => onOpenMaterial(item.discId, item.topicId)}
+                className="rounded-xl border border-border-soft bg-secondary p-3 text-left transition hover:border-primary/40"
+              >
+                <span className="block text-[10px] uppercase tracking-wider text-faint">{item.discName}</span>
+                <span className="mt-1 line-clamp-2 block text-xs font-medium text-foreground">{item.topicName}</span>
+                <span className="mt-2 block text-[10px] text-primary">
+                  {item.dias === null ? 'Nunca visto' : `Revisado há ${item.dias}d`} · peso {item.fib}
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
 
         <div className="mt-5 rounded-xl border border-border-soft bg-secondary p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-[12px] font-medium text-muted-foreground">
-              E se eu estudasse{' '}
-              <strong className="text-foreground">
-                {horasDia}h{horasDia === 1 ? '' : ''} por dia
-              </strong>
-              ?
+              Ritmo com <strong className="text-foreground">{horasDia}h por dia</strong>
             </span>
             <span className="font-display text-sm font-bold text-primary">
-              {projecao.restantes === 0
-                ? 'Cobertura completa'
-                : `${projecao.diasHipotetico} dias`}
+              {cobertura.pendentes === 0
+                ? 'Rodada completa'
+                : `${Math.ceil(cobertura.pendentes / Math.max(1, (horasDia * 60) / projecao.minutosPorTopicoNovo))} dias para esta fila`}
             </span>
           </div>
           <input
@@ -327,19 +357,11 @@ function PainelViewInner({ lancamentos, skips = {}, onEstudar, onVerNucleo, onOp
             className="mt-3 w-full accent-[color:var(--primary)]"
             aria-label="Horas de estudo por dia"
           />
-          <div className="flex justify-between font-mono text-[9px] text-faint">
-            <span>1h</span>
-            <span>8h</span>
-          </div>
+          <div className="flex justify-between font-mono text-[9px] text-faint"><span>1h</span><span>8h</span></div>
           <p className="mt-2 text-[11px] text-faint">
-            Base: {Math.round(projecao.minutosPorTopicoNovo)} min por tópico novo (sua média real).
+            Base: {Math.round(projecao.minutosPorTopicoNovo)} min por assunto (sua média real). A estimativa não substitui a meta diária acima.
           </p>
         </div>
-
-        <p className="mt-3 text-[10px] leading-relaxed text-faint">
-          Estimativa baseada no seu ritmo médio real de estudo. Não considera revisões, apenas o
-          primeiro contato com cada tópico.
-        </p>
       </div>
     </div>
   )
