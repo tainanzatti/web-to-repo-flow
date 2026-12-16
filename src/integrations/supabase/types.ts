@@ -146,6 +146,46 @@ export type Database = {
         }
         Relationships: []
       }
+      controle_itens: {
+        Row: {
+          created_at: string
+          data: string | null
+          id: string
+          local: string | null
+          notas: string | null
+          status: string
+          tipo: string
+          titulo: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          data?: string | null
+          id?: string
+          local?: string | null
+          notas?: string | null
+          status?: string
+          tipo: string
+          titulo: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          data?: string | null
+          id?: string
+          local?: string | null
+          notas?: string | null
+          status?: string
+          tipo?: string
+          titulo?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       daily_briefings: {
         Row: {
           briefing_date: string
